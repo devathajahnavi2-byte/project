@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Mid Marks Management System - VEMU</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --peacock-dark: #00695C;
+            --peacock-main: #00897B;
+            --peacock-light: #26A69A;
+            --peacock-pale: #B2DFDB;
+            --violet-dark: #6A1B9A;
+            --violet-main: #9B59B6;
+            --violet-light: #BB8FCE;
+            --violet-pale: #E8DAEF;
+            --dashboard-accent: linear-gradient(135deg, #00897B, #9B59B6);
+            --users-accent: linear-gradient(135deg, #3498db, #8E44AD);
+            --academics-accent: linear-gradient(135deg, #27ae60, #9B59B6);
+            --marks-accent: linear-gradient(135deg, #e67e22, #9B59B6);
+            --reports-accent: linear-gradient(135deg, #c0392b, #9B59B6);
+            --bg-base: #F8F9FA;
+            --bg-card: #FFFFFF;
+            --bg-card-alt: #FAFAFA;
+            --text-primary: #2C3E50;
+            --text-secondary: #5A6B7C;
+            --text-light: #FFFFFF;
+            --text-muted: #95A5A6;
+            --success: #27AE60;
+            --warning: #F39C12;
+            --danger: #E74C3C;
+            --info: #3498DB;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.08);
+            --shadow-md: 0 4px 20px rgba(0,0,0,0.12);
+            --shadow-lg: 0 8px 40px rgba(0,0,0,0.18);
+            --shadow-glow: 0 0 30px rgba(155,89,182,0.25);
+            --border-light: 1px solid rgba(0,0,0,0.06);
+            --transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+        }
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',system-ui,sans-serif; }
+        body { background:var(--bg-base); color:var(--text-primary); min-height:100vh; overflow-x:hidden; }
+
+        /* ===== LOGIN PAGE ===== */
+        #login-section {
+            position:fixed; top:0; left:0; width:100%; height:100%;
+            background:linear-gradient(135deg,#02c4ff 0%,#00c3d1 30%,#c534ff 70%,#8E44AD 100%);
+            display:flex; flex-direction:column; justify-content:center; align-items:center;
+            z-index:2000; overflow-y:auto; padding:20px 0;
+        }
+        .login-bg-pattern { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:0; }
+        .login-bg-pattern .circle {
+            position:absolute; border-radius:50%;
+            background:rgba(255,255,255,0.12); animation:float 18s infinite ease-in-out;
+            border:1px solid rgba(255,255,255,0.2);
+        }
+        .login-bg-pattern .circle:nth-child(1){width:120px;height:120px;top:10%;left:15%;animation-delay:0s;}
+        .login-bg-pattern .circle:nth-child(2){width:80px;height:80px;top:70%;left:80%;animation-delay:-6s;}
+        .login-bg-pattern .circle:nth-child(3){width:60px;height:60px;top:40%;left:5%;animation-delay:-12s;}
+        .login-bg-pattern .circle:nth-child(4){width:100px;height:100px;top:85%;left:25%;animation-delay:-3s;}
+        .login-bg-pattern .circle:nth-child(5){width:45px;height:45px;top:20%;left:85%;animation-delay:-9s;}
+        .login-bg-pattern .square {
+            position:absolute; background:rgba(255,255,255,0.1);
+            animation:float 22s infinite ease-in-out reverse;
+            border:1px solid rgba(255,255,255,0.18); transform:rotate(45deg);
+        }
+        .login-bg-pattern .square:nth-child(6){width:70px;height:70px;top:30%;left:45%;animation-delay:-4s;}
+        .login-bg-pattern .square:nth-child(7){width:50px;height:50px;top:60%;left:10%;animation-delay:-14s;}
+        .login-bg-pattern .square:nth-child(8){width:90px;height:90px;top:15%;left:70%;animation-delay:-8s;}
+        .login-bg-pattern .triangle {
+            position:absolute; width:0; height:0;
+            border-left:35px solid transparent; border-right:35px solid transparent;
+            border-bottom:60px solid rgba(255,255,255,0.13);
+            animation:float 20s infinite ease-in-out;
+        }
+        .login-bg-pattern .triangle:nth-child(9){top:50%;left:30%;animation-delay:-2s;}
+        .login-bg-pattern .triangle:nth-child(10){top:25%;left:60%;animation-delay:-10s;}
+        .login-bg-pattern .triangle:nth-child(11){top:75%;left:50%;animation-delay:-16s;}
+        @keyframes float {
+            0%,100%{transform:translateY(0) rotate(0deg) scale(1);opacity:0.8;}
+            25%{transform:translateY(-30px) rotate(5deg) scale(1.05);opacity:1;}
+            50%{transform:translateY(-15px) rotate(-3deg) scale(0.98);opacity:0.9;}
+            75%{transform:translateY(-40px) rotate(8deg) scale(1.02);opacity:1;}
+        }
+        .login-card {
+            background:rgba(255,255,255,0.96); backdrop-filter:blur(20px);
+            padding:2.4rem 2.2rem 1.5rem; border-radius:24px;
+            box-shadow:var(--shadow-lg),var(--shadow-glow);
+            width:100%; max-width:480px; text-align:center;
+            border:1px solid rgba(255,255,255,0.9);
+            position:relative; z-index:10; animation:cardEntrance 0.6s ease-out; margin:0 16px;
+        }
+        @keyframes cardEntrance {
+            from{opacity:0;transform:translateY(30px) scale(0.95);}
+            to{opacity:1;transform:translateY(0) scale(1);}
+        }
+        .login-card .logo {
+            font-size:2.8rem; margin-bottom:0.5rem;
+            background:var(--dashboard-accent);
+            -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+            animation:pulse 2s infinite;
+        }
+        @keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.08);}}
+        .login-card h2{color:var(--peacock-dark);margin-bottom:0.3rem;font-weight:700;font-size:1.45rem;}
+        .login-card p.subtitle{color:var(--text-secondary);margin-bottom:1.4rem;font-size:0.9rem;}
+        .role-selection{margin-bottom:1.5rem;}
+        .role-selection p{color:var(--text-secondary);margin-bottom:0.8rem;font-size:0.9rem;}
+        .role-buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+        .role-btn {
+            padding:12px 10px; border:2px solid rgba(0,0,0,0.1); border-radius:12px;
+            background:var(--bg-card-alt); cursor:pointer; transition:var(--transition);
+            display:flex; flex-direction:column; align-items:center; gap:6px;
+            font-size:0.85rem; font-weight:500; color:var(--text-primary);
+        }
+        .role-btn i{font-size:1.3rem;}
+        .role-btn.admin{color:#6A1B9A;border-color:#9B59B6;}
+        .role-btn.hod{color:#00695C;border-color:#00897B;}
+        .role-btn.faculty{color:#2E7D32;border-color:#4CAF50;}
+        .role-btn.student{color:#1565C0;border-color:#2196F3;}
+        .role-btn:hover,.role-btn.selected{transform:translateY(-3px);box-shadow:var(--shadow-md);background:var(--bg-card);border-width:3px;}
+        .login-form{display:none;}
+        .login-form.active{display:block;animation:fadeIn 0.4s ease;}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+        .role-context {
+            display:flex; align-items:center; justify-content:center; gap:8px;
+            padding:10px 16px; background:var(--bg-card-alt); border-radius:10px;
+            margin-bottom:1.3rem; font-weight:500; color:var(--text-secondary);
+            border:1px solid rgba(0,0,0,0.08);
+        }
+        .role-context.admin{color:#6A1B9A;background:#F3E5F5;}
+        .role-context.hod{color:#00695C;background:#E0F2F1;}
+        .role-context.faculty{color:#2E7D32;background:#E8F5E9;}
+        .role-context.student{color:#1565C0;background:#E3F2FD;}
+        .form-group{margin-bottom:1.1rem;text-align:left;position:relative;}
+        .form-group label{display:block;margin-bottom:0.4rem;font-size:0.88rem;color:var(--text-secondary);font-weight:500;}
+        .form-group input,.form-group select {
+            width:100%; padding:13px 16px; border:2px solid rgba(0,137,123,0.2);
+            border-radius:12px; outline:none; background:var(--bg-card);
+            color:var(--text-primary); font-size:0.95rem; transition:var(--transition);
+        }
+        .form-group input:focus,.form-group select:focus {
+            border-color:var(--peacock-main); box-shadow:0 0 0 4px rgba(0,137,123,0.15);
+        }
+        .btn-login {
+            width:100%; padding:14px; border:none; border-radius:12px;
+            cursor:pointer; font-size:1rem; font-weight:700;
+            transition:var(--transition); margin-top:0.6rem;
+            box-shadow:var(--shadow-md); color:#fff; position:relative; overflow:hidden;
+        }
+        .btn-login.admin{background:linear-gradient(135deg,#6A1B9A,#9B59B6);}
+        .btn-login.hod{background:linear-gradient(135deg,#00695C,#00897B);}
+        .btn-login.faculty{background:linear-gradient(135deg,#2E7D32,#4CAF50);}
+        .btn-login.student{background:linear-gradient(135deg,#1565C0,#2196F3);}
+        .btn-login:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg);}
+        .btn-back {
+            background:transparent; color:var(--text-secondary); border:none;
+            cursor:pointer; font-size:0.88rem; margin-top:0.8rem;
+            display:flex; align-items:center; gap:5px; margin:0.8rem auto 0;
+            transition:var(--transition);
+        }
+        .btn-back:hover{color:var(--peacock-main);}
+        .credentials-box {
+            margin-top:1.5rem; background:#F0F4FF; border-radius:14px;
+            padding:1.1rem 1.3rem; text-align:left; border:1.5px solid #c5d3f0;
+        }
+        .credentials-box h4 {
+            color:#1a237e; font-size:0.88rem; font-weight:700; margin-bottom:0.7rem;
+            display:flex; align-items:center; gap:6px; text-transform:uppercase; letter-spacing:0.5px;
+        }
+        .cred-row {
+            display:flex; justify-content:space-between; align-items:center;
+            padding:5px 0; border-bottom:1px solid #dde4f5; font-size:0.82rem;
+        }
+        .cred-row:last-child{border-bottom:none;}
+        .cred-role{font-weight:700;padding:2px 8px;border-radius:8px;font-size:0.75rem;}
+        .cred-role.admin{background:#F3E5F5;color:#6A1B9A;}
+        .cred-role.hod{background:#E0F2F1;color:#00695C;}
+        .cred-role.faculty{background:#E8F5E9;color:#2E7D32;}
+        .cred-role.student{background:#E3F2FD;color:#1565C0;}
+        .cred-info{color:#5A6B7C;font-family:monospace;font-size:0.82rem;}
+        /* ===== TEAM SECTION ===== */
+        .login-team-section {
+            max-width:480px; width:100%; margin:20px 16px 10px;
+            position:relative; z-index:10;
+        }
+        .login-team-section h3 {
+            text-align:center; color:#fff; font-size:1.1rem; font-weight:700;
+            margin-bottom:12px; text-shadow:0 2px 8px rgba(0,0,0,0.3); letter-spacing:0.5px;
+        }
+        .login-team-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+        .login-team-card {
+            background:rgba(255,255,255,0.18); backdrop-filter:blur(10px);
+            border-radius:12px; padding:12px 8px; text-align:center;
+            border:1px solid rgba(255,255,255,0.3); transition:var(--transition);
+        }
+        .login-team-card:hover{background:rgba(255,255,255,0.28);transform:translateY(-3px);}
+        .login-team-card .t-avatar {
+            width:44px; height:44px; border-radius:50%; margin:0 auto 6px;
+            display:flex; align-items:center; justify-content:center;
+            font-size:1.1rem; color:#fff; font-weight:700;
+            border:2px solid rgba(255,255,255,0.5);
+        }
+        .login-team-card .t-name{color:#fff;font-size:0.78rem;font-weight:600;line-height:1.3;}
+        .login-team-card.lead{background:rgba(255,220,50,0.22);border-color:rgba(255,220,50,0.5);}
+        .login-team-card.lead .t-name::after{content:" ★";color:#FFD700;}
+        /* ===== DASHBOARD ===== */
+        #dashboard-container{display:none;min-height:100vh;}
+        .app-layout{display:flex;min-height:100vh;}
+        .sidebar {
+            width:260px; min-width:260px;
+            background:linear-gradient(180deg,var(--peacock-dark) 0%,var(--violet-dark) 100%);
+            color:#fff; display:flex; flex-direction:column;
+            padding:1.3rem 1rem; box-shadow:4px 0 25px rgba(0,0,0,0.15);
+            position:sticky; top:0; height:100vh; overflow-y:auto; z-index:100;
+        }
+        .sidebar-header{text-align:center;padding:0.6rem 0 1.3rem;border-bottom:1px solid rgba(255,255,255,0.15);margin-bottom:1rem;}
+        .sidebar-header h3{font-size:1.1rem;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;}
+        .sidebar-header .badge{background:var(--violet-light);color:var(--violet-dark);padding:2px 8px;border-radius:20px;font-size:0.7rem;font-weight:600;}
+        .role-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:0.72rem;margin-top:6px;font-weight:500;}
+        .role-badge.admin{background:rgba(155,89,182,0.3);color:#E1BEE7;}
+        .role-badge.hod{background:rgba(0,137,123,0.3);color:#B2DFDB;}
+        .role-badge.faculty{background:rgba(76,175,80,0.3);color:#C8E6C9;}
+        .role-badge.student{background:rgba(33,150,243,0.3);color:#BBDEFB;}
+        .nav-links{list-style:none;flex:1;}
+        .nav-links li{margin-bottom:0.4rem;}
+        .nav-links button {
+            width:100%; background:transparent; border:none; color:rgba(255,255,255,0.85);
+            text-align:left; padding:13px 18px; cursor:pointer; border-radius:12px;
+            transition:var(--transition); font-size:0.95rem; font-weight:500;
+            display:flex; align-items:center; gap:11px;
+        }
+        .nav-links button i{width:20px;text-align:center;}
+        .nav-links button:hover{background:rgba(255,255,255,0.15);color:#fff;transform:translateX(4px);}
+        .nav-links button.active{background:rgba(255,255,255,0.22);color:#fff;font-weight:600;box-shadow:inset 3px 0 0 var(--violet-light);}
+        .logout-btn{background:rgba(231,76,60,0.2)!important;color:#ffd7d7!important;border:1px solid rgba(255,255,255,0.2);margin-top:auto;}
+        .logout-btn:hover{background:rgba(231,76,60,0.4)!important;}
+        .main-content{flex:1;padding:1.8rem;background:var(--bg-base);overflow-y:auto;}
+        .header {
+            display:flex; justify-content:space-between; align-items:center;
+            margin-bottom:1.8rem; background:var(--bg-card); padding:1rem 1.8rem;
+            border-radius:16px; box-shadow:var(--shadow-md); border:var(--border-light); position:relative;
+        }
+        .header::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--dashboard-accent);border-radius:16px 16px 0 0;}
+        .dashboard-college-header{text-align:left;padding:4px 0 2px;}
+        .dashboard-college-title {
+            color:#0D2B6E; font-size:1.15rem; font-weight:900; letter-spacing:0.5px;
+            text-shadow:0 2px 6px rgba(13,43,110,0.18), 1px 1px 0 rgba(0,0,0,0.08);
+            display:block; line-height:1.2;
+        }
+        .dashboard-college-subtitle {
+            color:var(--text-secondary); font-size:0.75rem; font-weight:500; margin-top:2px; display:block;
+        }
+        .section-title{font-size:1.4rem;color:var(--peacock-dark);font-weight:700;display:flex;align-items:center;gap:8px;}
+        .user-info{display:flex;align-items:center;gap:10px;background:var(--bg-card-alt);padding:7px 14px;border-radius:30px;border:var(--border-light);}
+        .avatar-mini{width:30px;height:30px;background:var(--dashboard-accent);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:0.85rem;}
+        .role-tag{padding:2px 10px;border-radius:12px;font-size:0.72rem;font-weight:600;}
+        .role-tag.admin{background:#F3E5F5;color:#6A1B9A;}
+        .role-tag.hod{background:#E0F2F1;color:#00695C;}
+        .role-tag.faculty{background:#E8F5E9;color:#2E7D32;}
+        .role-tag.student{background:#E3F2FD;color:#1565C0;}
+        .content-section{display:none;}
+        .content-section.active{display:block;animation:fadeIn 0.4s ease;}
+        .cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.3rem;margin-bottom:1.8rem;}
+        .stat-card {
+            background:var(--bg-card); padding:1.5rem 1.3rem; border-radius:16px;
+            box-shadow:var(--shadow-md); border:var(--border-light);
+            transition:var(--transition); position:relative; overflow:hidden;
+        }
+        .stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:var(--dashboard-accent);}
+        .stat-card:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg);}
+        .stat-card .icon{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:0.9rem;font-size:1.3rem;color:#fff;background:var(--dashboard-accent);}
+        .stat-card.users .icon{background:linear-gradient(135deg,#3498db,#2980b9);}
+        .stat-card.academics .icon{background:linear-gradient(135deg,#27ae60,#219653);}
+        .stat-card.marks .icon{background:linear-gradient(135deg,#e67e22,#d35400);}
+        .stat-card.reports .icon{background:linear-gradient(135deg,#c0392b,#a93226);}
+        .stat-card h4{color:var(--text-secondary);font-size:0.85rem;margin-bottom:0.4rem;font-weight:500;text-transform:uppercase;letter-spacing:0.5px;}
+        .stat-card .number{font-size:2rem;font-weight:800;color:var(--peacock-dark);}
+        .stat-card .trend{font-size:0.82rem;margin-top:0.2rem;}
+        .stat-card .trend.up{color:var(--success);}
+        .stat-card .trend.down{color:var(--danger);}
+        .section-header{display:flex;justify-content:space-between;align-items:center;margin:1.5rem 0 1rem;padding-bottom:0.7rem;border-bottom:2px solid var(--peacock-pale);}
+        .section-header h3{color:var(--peacock-dark);font-weight:700;font-size:1.25rem;display:flex;align-items:center;gap:8px;}
+        .form-container {
+            background:var(--bg-card); padding:2rem; border-radius:18px;
+            box-shadow:var(--shadow-md); max-width:820px; border:var(--border-light); position:relative;
+        }
+        .form-container::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:var(--users-accent);border-radius:18px 18px 0 0;}
+        .form-container.academics::before{background:var(--academics-accent);}
+        .form-container.marks::before{background:var(--marks-accent);}
+        .form-container h3{color:var(--peacock-dark);margin-bottom:1.4rem;padding-bottom:0.9rem;border-bottom:1px solid var(--peacock-pale);font-weight:700;font-size:1.2rem;display:flex;align-items:center;gap:8px;}
+        .form-row{display:flex;gap:1.2rem;margin-bottom:1rem;}
+        .form-row .form-group{flex:1;}
+        .btn-submit {
+            padding:11px 24px; background:var(--dashboard-accent); color:#fff;
+            border:none; border-radius:12px; cursor:pointer; font-weight:600;
+            font-size:0.95rem; transition:var(--transition); box-shadow:var(--shadow-md);
+            display:inline-flex; align-items:center; gap:7px; margin-top:0.4rem;
+        }
+        .btn-submit:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg);}
+        .table-container{background:var(--bg-card);border-radius:16px;box-shadow:var(--shadow-md);border:var(--border-light);overflow:hidden;margin-top:1rem;position:relative;}
+        .table-container::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:var(--reports-accent);}
+        table{width:100%;border-collapse:collapse;}
+        th,td{padding:13px 16px;text-align:left;border-bottom:1px solid rgba(0,0,0,0.06);}
+        th{background:linear-gradient(135deg,var(--peacock-dark),var(--violet-dark));color:#fff;font-weight:600;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.4px;}
+        tr:last-child td{border-bottom:none;}
+        tr:hover{background:rgba(0,137,123,0.04);}
+        .grade-O{color:#7B1FA2;font-weight:700;}
+        .grade-A{color:var(--success);font-weight:700;}
+        .grade-B{color:var(--peacock-main);font-weight:700;}
+        .grade-C{color:var(--warning);font-weight:700;}
+        .grade-F{color:var(--danger);font-weight:700;}
+        .status-badge{padding:5px 12px;border-radius:20px;font-size:0.78rem;color:#fff;font-weight:600;display:inline-flex;align-items:center;gap:4px;}
+        .status-pass{background:linear-gradient(135deg,var(--success),#2ECC71);}
+        .status-fail{background:linear-gradient(135deg,var(--danger),#C0392B);}
+        .btn-download{background:linear-gradient(135deg,var(--peacock-main),var(--peacock-light));color:#fff;border:none;padding:7px 14px;border-radius:10px;cursor:pointer;font-size:0.83rem;font-weight:500;transition:var(--transition);display:inline-flex;align-items:center;gap:5px;}
+        .btn-download:hover{transform:translateY(-2px);box-shadow:0 5px 15px rgba(0,137,123,0.3);}
+        .report-actions{margin-top:1.8rem;display:flex;gap:12px;flex-wrap:wrap;align-items:center;}
+        .btn-report{padding:11px 22px;border:none;border-radius:12px;cursor:pointer;font-weight:600;font-size:0.92rem;transition:var(--transition);display:inline-flex;align-items:center;gap:7px;box-shadow:var(--shadow-md);}
+        .btn-report.excel{background:linear-gradient(135deg,#27AE60,#2ECC71);color:#fff;}
+        .btn-report.pdf{background:linear-gradient(135deg,#E74C3C,#C0392B);color:#fff;}
+        .btn-report:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg);}
+        .marks-input{width:80px;padding:7px 10px;border:2px solid rgba(0,137,123,0.2);border-radius:8px;font-size:0.9rem;text-align:center;outline:none;transition:var(--transition);}
+        .marks-input:focus{border-color:var(--peacock-main);box-shadow:0 0 0 3px rgba(0,137,123,0.15);}
+        .btn-save-marks{background:linear-gradient(135deg,#27AE60,#2ECC71);color:#fff;border:none;padding:7px 14px;border-radius:10px;cursor:pointer;font-size:0.85rem;font-weight:600;transition:var(--transition);display:inline-flex;align-items:center;gap:5px;}
+        .btn-save-marks:hover{transform:translateY(-2px);}
+        ::-webkit-scrollbar{width:7px;height:7px;}
+        ::-webkit-scrollbar-track{background:var(--bg-card-alt);border-radius:10px;}
+        ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--peacock-main),var(--violet-main));border-radius:10px;}
+        @media(max-width:768px){
+            .sidebar{width:100%;min-width:unset;height:auto;position:relative;padding:1rem;}
+            .nav-links{display:flex;flex-wrap:wrap;gap:0.3rem;}
+            .nav-links button{padding:9px 12px;font-size:0.85rem;}
+            .app-layout{flex-direction:column;}
+            .form-row{flex-direction:column;gap:0;}
+            .cards-grid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));}
+            .header{flex-direction:column;align-items:flex-start;gap:0.8rem;}
+        }
+        @media(max-width:480px){
+            .login-card{padding:1.8rem 1.3rem 1.2rem;}
+            .login-team-grid{grid-template-columns:repeat(3,1fr);gap:7px;}
+            .login-team-card{padding:9px 5px;}
+            .login-team-card .t-avatar{width:36px;height:36px;font-size:0.9rem;}
+            .login-team-card .t-name{font-size:0.68rem;}
+        }
+        @keyframes slideInRight{from{transform:translateX(110%);opacity:0;}to{transform:translateX(0);opacity:1;}}
+        @keyframes slideOutRight{from{transform:translateX(0);opacity:1;}to{transform:translateX(110%);opacity:0;}}
+    </style>
+</head>
+<body>
+    <!-- ===== LOGIN PAGE ===== -->
+<section id="login-section">
+    <div class="login-bg-pattern">
+        <div class="circle"></div><div class="circle"></div><div class="circle"></div>
+        <div class="circle"></div><div class="circle"></div>
+        <div class="square"></div><div class="square"></div><div class="square"></div>
+        <div class="triangle"></div><div class="triangle"></div><div class="triangle"></div>
+    </div>
+
+    <div class="login-card">
+     <!-- College Branding INSIDE card, above Mid Marks Portal -->
+<div style="text-align:center; margin-bottom:10px;">
+    <span style="font-size:2rem;">🎓</span>
+    <div style="color:#0D2B6E; font-size:1.35rem; font-weight:900; letter-spacing:1px;
+                text-shadow:2px 2px 6px rgba(13,43,110,0.25), 0 1px 0 rgba(255,255,255,0.7);
+                line-height:1.2; margin-top:4px;">
+        VEMU INSTITUTE OF TECHNOLOGY
+    </div>
+    <div style="color:#5A6B7C; font-size:0.8rem; font-weight:500; margin-top:4px;">
+        Established 2008 &bull; Affiliated to JNTUA &bull; Accredited by NAAC
+    </div>
+</div>
+
+        <div class="logo"><i class="fas fa-graduation-cap"></i></div>
+        <h2>Mid Marks Portal</h2><br>
+        <div style="color:#0D2B6E; font-size:1.35rem; font-weight:900; letter-spacing:1px;
+                text-shadow:2px 2px 6px rgba(13,43,110,0.25), 0 1px 0 rgba(255,255,255,0.7);
+                line-height:1.2; margin-top:4px;">
+        <p class="title">VEMU INSTITUTE OF TECHNOLOGY</p>
+    </div style>
+        <p class="subtitle">Student Mid Marks Management System</p>
+
+        <!-- ROLE SELECTION -->
+        <div id="role-selection" class="role-selection">
+            <p><i class="fas fa-user-shield"></i> Select your role to continue</p>
+            <div class="role-buttons">
+                <button class="role-btn admin" onclick="selectRole('admin', this)">
+                    <i class="fas fa-crown"></i> Admin
+                </button>
+                <button class="role-btn hod" onclick="selectRole('hod', this)">
+                    <i class="fas fa-user-tie"></i> HOD
+                </button>
+                <button class="role-btn faculty" onclick="selectRole('faculty', this)">
+                    <i class="fas fa-chalkboard-teacher"></i> Subject Faculty
+                </button>
+                <button class="role-btn student" onclick="selectRole('student', this)">
+                    <i class="fas fa-user-graduate"></i> Student
+                </button>
+            </div>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <div id="loginForm" class="login-form">
+            <div class="role-context admin" id="role-context">
+                <i class="fas fa-crown"></i>
+                <span>Logging in as <strong id="selected-role-label">Admin</strong></span>
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-user"></i> Username</label>
+                <input type="text" id="username" placeholder="Enter username" required>
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-lock"></i> Password</label>
+                <input type="password" id="password" placeholder="••••••••" required>
+            </div>
+            <div id="login-error" style="color:#E74C3C;font-size:0.85rem;margin-bottom:8px;display:none;">
+                <i class="fas fa-exclamation-circle"></i> Invalid username or password.
+            </div>
+            <button type="button" class="btn-login admin" id="btn-login-submit" onclick="doLogin()">
+                <i class="fas fa-sign-in-alt"></i> Enter into the Portal
+            </button>
+            <button type="button" class="btn-back" onclick="backToRoleSelect()">
+                <i class="fas fa-arrow-left"></i> Change Role
+            </button>
+        </div>
+
+        <!-- TEST CREDENTIALS BOX -->
+        <div class="credentials-box">
+            <h4><i class="fas fa-key"></i> Test Credentials</h4>
+            <div class="cred-row">
+                <span class="cred-role admin">Admin</span>
+                <span class="cred-info">admin / admin123</span>
+            </div>
+            <div class="cred-row">
+                <span class="cred-role hod">HOD</span>
+                <span class="cred-info">hod / hod123</span>
+            </div>
+            <div class="cred-row">
+                <span class="cred-role faculty">Faculty</span>
+                <span class="cred-info">faculty / faculty123</span>
+            </div>
+            <div class="cred-row">
+                <span class="cred-role student">Student 1</span>
+                <span class="cred-info">student21 / pass123</span>
+            </div>
+            <div class="cred-row">
+                <span class="cred-role student">Student 2</span>
+                <span class="cred-info">student22 / stud22</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- TEAM SECTION -->
+    <div class="login-team-section">
+        <h3><i class="fas fa-users"></i> Our Team</h3>
+        <div class="login-team-grid">
+            <div class="login-team-card lead">
+                <div class="t-avatar" style="background:linear-gradient(135deg,#F39C12,#E67E22);">J</div>
+                <div class="t-name">D. Jahnavi</div>
+            </div>
+            <div class="login-team-card">
+                <div class="t-avatar" style="background:linear-gradient(135deg,#3498DB,#2980B9);">N</div>
+                <div class="t-name">N. Lohitaksha</div>
+            </div>
+            <div class="login-team-card">
+                <div class="t-avatar" style="background:linear-gradient(135deg,#2ECC71,#27AE60);">T</div>
+                <div class="t-name">T.S. Madhav</div>
+            </div>
+            <div class="login-team-card">
+                <div class="t-avatar" style="background:linear-gradient(135deg,#9B59B6,#8E44AD);">R</div>
+                <div class="t-name">R. Thejasri</div>
+            </div>
+            <div class="login-team-card">
+                <div class="t-avatar" style="background:linear-gradient(135deg,#E74C3C,#C0392B);">H</div>
+                <div class="t-name">G. Hari priya</div>
+            </div>
+            <div class="login-team-card">
+                <div class="t-avatar" style="background:linear-gradient(135deg,#1ABC9C,#16A085);">V</div>
+                <div class="t-name">V. Charan</div>
+            </div>
+            <div class="login-team-card">
+                <div class="t-avatar" style="background:linear-gradient(135deg,#F1C40F,#D4AC0D);">S</div>
+                <div class="t-name">S. Dhanush</div>
+            </div>
+            <div class="login-team-card">
+                <div class="t-avatar" style="background:linear-gradient(135deg,#8E44AD,#6C3483);">C</div>
+                <div class="t-name">C. Mokshagna</div>
+            </div>
+            <div class="login-team-card">
+                <div class="t-avatar" style="background:linear-gradient(135deg,#16A085,#138D75);">D</div>
+                <div class="t-name">D. Harathi</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== DASHBOARD ===== -->
+<div id="dashboard-container">
+    <div class="app-layout">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h3><i class="fas fa-chart-line"></i> MidMarks Pro <span class="badge">v2.0</span></h3>
+                <div class="role-badge admin" id="sidebar-role-badge"><i class="fas fa-crown"></i> Admin</div>
+            </div>
+            <ul class="nav-links" id="nav-links">
+                <li><button onclick="showSection('dashboard')" class="active" id="nav-dashboard"><i class="fas fa-home"></i> Dashboard</button></li>
+                <li id="nav-li-users"><button onclick="showSection('users')" id="nav-users"><i class="fas fa-users"></i> Manage Users</button></li>
+                <li id="nav-li-academics"><button onclick="showSection('academics')" id="nav-academics"><i class="fas fa-book"></i> Academic Settings</button></li>
+                <li id="nav-li-marks-entry"><button onclick="showSection('marks-entry')" id="nav-marks-entry"><i class="fas fa-edit"></i> Enter Marks</button></li>
+                <li id="nav-li-reports"><button onclick="showSection('reports')" id="nav-reports"><i class="fas fa-file-alt"></i> Reports &amp; Results</button></li>
+                <li><button onclick="doLogout()" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</button></li>
+            </ul>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <div class="header">
+                <div>
+                    <div class="dashboard-college-header">
+                        <span style="font-size:1.3rem; vertical-align:middle; margin-right:6px;">🎓</span>
+                        <span class="dashboard-college-title">VEMU INSTITUTE OF TECHNOLOGY</span>
+                        <span class="dashboard-college-subtitle">Established 2008 &bull; Affiliated to JNTUA &bull; Accredited by NAAC</span>
+                    </div>
+                    <div class="section-title" style="margin-top:6px;">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span id="page-title">Dashboard Overview</span>
+                    </div>
+                </div>
+                <div class="user-info">
+                    <div class="avatar-mini" id="user-avatar">A</div>
+                    <div>
+                        <div style="font-size:0.88rem;">Welcome, <strong id="user-name">Admin</strong></div>
+                        <div class="role-tag admin" id="header-role-tag">Admin</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DASHBOARD SECTION -->
+            <div id="dashboard" class="content-section active">
+                <div class="cards-grid">
+                    <div class="stat-card dashboard">
+                        <div class="icon"><i class="fas fa-user-graduate"></i></div>
+                        <h4>Total Students</h4>
+                        <div class="number">1,240</div>
+                        <div class="trend up"><i class="fas fa-arrow-up"></i> +12.5% this month</div>
+                    </div>
+                    <div class="stat-card users">
+                        <div class="icon"><i class="fas fa-chalkboard-teacher"></i></div>
+                        <h4>Total Faculty</h4>
+                        <div class="number">45</div>
+                        <div class="trend up"><i class="fas fa-arrow-up"></i> +3 new hires</div>
+                    </div>
+                    <div class="stat-card academics">
+                        <div class="icon"><i class="fas fa-clipboard-list"></i></div>
+                        <h4>Active Exams</h4>
+                        <div class="number">3</div>
+                        <div class="trend"><i class="fas fa-circle" style="color:#f39c12;font-size:8px"></i> In Progress</div>
+                    </div>
+                    <div class="stat-card reports">
+                        <div class="icon"><i class="fas fa-exclamation-triangle"></i></div>
+                        <h4>Pending Reports</h4>
+                        <div class="number">12</div>
+                        <div class="trend down"><i class="fas fa-arrow-down"></i> Action Required</div>
+                    </div>
+                </div>
+                <div class="section-header">
+                    <h3><i class="fas fa-info-circle"></i> Role Permissions</h3>
+                </div>
+                <div id="role-permissions-info" style="background:var(--bg-card);border-radius:14px;padding:1.4rem;box-shadow:var(--shadow-sm);border:var(--border-light);"></div>
+            </div>
+
+            <!-- USERS SECTION -->
+            <div id="users" class="content-section">
+                <div class="form-container">
+                    <h3><i class="fas fa-user-plus"></i> Add New User</h3>
+                    <form onsubmit="event.preventDefault(); addUser();">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Full Name</label>
+                                <input type="text" id="new-name" placeholder="Enter full name" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Role</label>
+                                <select id="new-role">
+                                    <option value="">Select Role</option>
+                                    <option>HOD</option><option>Faculty</option><option>Student</option><option>Admin</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Department</label>
+                                <input type="text" id="new-dept" placeholder="e.g. Computer Science" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Username</label>
+                                <input type="text" id="new-username" placeholder="e.g. john123" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" id="new-password" placeholder="Create secure password" required>
+                        </div>
+                        <button class="btn-submit"><i class="fas fa-plus-circle"></i> Add User</button>
+                    </form>
+                </div>
+                <div class="section-header" style="margin-top:2rem;">
+                    <h3><i class="fas fa-list"></i> User List</h3>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr><th>#</th><th>Name</th><th>Role</th><th>Dept</th><th>Username</th><th>Action</th></tr>
+                        </thead>
+                        <tbody id="users-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ACADEMICS SECTION -->
+            <div id="academics" class="content-section">
+                <div class="form-container academics">
+                    <h3><i class="fas fa-cogs"></i> Academic Configuration</h3>
+                    <form onsubmit="event.preventDefault(); showToast('&#9881;&#65039; Settings Saved!', 'success');">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Branch</label>
+                                <input type="text" placeholder="e.g. CSE, ECE, MECH" id="acad-branch">
+                            </div>
+                            <div class="form-group">
+                                <label>Semester</label>
+                                <select id="acad-sem">
+                                    <option>Select Semester</option>
+                                    <option>Semester 1</option><option>Semester 2</option>
+                                    <option>Semester 3</option><option>Semester 4</option>
+                                    <option>Semester 5</option><option>Semester 6</option>
+                                    <option>Semester 7</option><option>Semester 8</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Section</label>
+                                <input type="text" placeholder="e.g. A, B, C" id="acad-section">
+                            </div>
+                            <div class="form-group">
+                                <label>Subject</label>
+                                <input type="text" placeholder="e.g. Data Structures" id="acad-subject">
+                            </div>
+                        </div>
+                        <div id="acad-readonly-notice" style="display:none;background:#FFF8E1;border-radius:10px;padding:10px 14px;margin-bottom:12px;color:#E65100;font-size:0.88rem;border:1px solid #FFE082;">
+                            <i class="fas fa-eye"></i> <strong>View Only:</strong> You have read access to academic settings.
+                        </div>
+                        <button class="btn-submit" id="acad-save-btn"><i class="fas fa-save"></i> Save Configuration</button>
+                    </form>
+                </div>
+                <div class="section-header" style="margin-top:2rem;">
+                    <h3><i class="fas fa-table"></i> Current Academic Data</h3>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead><tr><th>Branch</th><th>Semester</th><th>Section</th><th>Subject</th></tr></thead>
+                        <tbody>
+                            <tr><td>CSE</td><td>Semester 3</td><td>A</td><td>Data Structures</td></tr>
+                            <tr><td>CSE</td><td>Semester 3</td><td>A</td><td>DBMS</td></tr>
+                            <tr><td>CSE</td><td>Semester 4</td><td>B</td><td>Operating Systems</td></tr>
+                            <tr><td>ECE</td><td>Semester 3</td><td>A</td><td>Signals &amp; Systems</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- MARKS ENTRY SECTION -->
+            <div id="marks-entry" class="content-section">
+                <div class="form-container marks">
+                    <h3><i class="fas fa-edit"></i> Enter Mid Marks</h3>
+                    <p style="color:var(--text-secondary);margin-bottom:1.2rem;font-size:0.9rem;">
+                        <i class="fas fa-info-circle" style="color:var(--info);"></i> Mid 1 and Mid 2 are out of <strong>15</strong> each. Total = 30 maximum.
+                    </p>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Subject</label>
+                            <select id="marks-subject">
+                                <option>Data Structures</option>
+                                <option>DBMS</option>
+                                <option>Operating Systems</option>
+                                <option>Signals &amp; Systems</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Section</label>
+                            <select id="marks-section">
+                                <option>A</option><option>B</option><option>C</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="section-header" style="margin-top:1.8rem;">
+                    <h3><i class="fas fa-table"></i> Student Marks Sheet</h3>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Roll No</th><th>Student Name</th>
+                                <th>Mid 1 <small style="font-weight:400;opacity:0.8;">/15</small></th>
+                                <th>Mid 2 <small style="font-weight:400;opacity:0.8;">/15</small></th>
+                                <th>Total /30</th><th>Grade</th><th>Remarks</th><th>Save</th>
+                            </tr>
+                        </thead>
+                        <tbody id="marks-entry-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- REPORTS SECTION -->
+            <div id="reports" class="content-section">
+                <div style="margin-bottom:1.8rem;">
+                    <h3 style="color:var(--peacock-dark);margin-bottom:1rem;font-weight:700;">
+                        <i class="fas fa-chart-pie"></i> Analytics Dashboard
+                    </h3>
+                    <div class="cards-grid">
+                        <div class="stat-card reports"><div class="icon"><i class="fas fa-users"></i></div><h4>Class Strength</h4><div class="number">60</div></div>
+                        <div class="stat-card academics"><div class="icon"><i class="fas fa-medal"></i></div><h4>Toppers (&gt;27)</h4><div class="number">8</div></div>
+                        <div class="stat-card dashboard"><div class="icon"><i class="fas fa-chart-line"></i></div><h4>Above Avg (19-26)</h4><div class="number">25</div></div>
+                        <div class="stat-card marks"><div class="icon"><i class="fas fa-exclamation-circle"></i></div><h4>Needs Attention (&lt;15)</h4><div class="number">7</div></div>
+                    </div>
+                </div>
+                <h3 style="color:var(--peacock-dark);margin:1.5rem 0 1rem;font-weight:700;">
+                    <i class="fas fa-table"></i> <span id="reports-table-heading">Student Results</span>
+                </h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Roll No</th><th>Name</th>
+                                <th>Mid 1 /15</th><th>Mid 2 /15</th>
+                                <th>Total /30</th><th>Grade</th><th>Status</th><th>Download</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reports-tbody"></tbody>
+                    </table>
+                </div>
+                <div class="report-actions" id="report-admin-actions" style="display:none;">
+                    <h3 style="color:var(--peacock-dark);font-weight:700;width:100%;font-size:1.1rem;"><i class="fas fa-file-export"></i> Institution Reports</h3>
+                    <button class="btn-report excel" onclick="showToast('&#128229; Generating Excel...', 'info')"><i class="fas fa-file-excel"></i> Download Excel</button>
+                    <button class="btn-report pdf" onclick="showToast('&#128196; Generating PDF...', 'info')"><i class="fas fa-file-pdf"></i> Download PDF</button>
+                    <button class="btn-submit" style="background:linear-gradient(135deg,#3498db,#2980b9);" onclick="showToast('&#128202; Generating Analytics...', 'info')"><i class="fas fa-chart-bar"></i> Analytics Report</button>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+<script>
+// ===== DATA =====
+var users = [
+    { name:'Admin User',  role:'admin',   dept:'Administration',  username:'admin',     password:'admin123' },
+    { name:'Dr. HOD',     role:'hod',     dept:'Computer Science', username:'hod',       password:'hod123' },
+    { name:'Mr. Faculty', role:'faculty', dept:'Computer Science', username:'faculty',   password:'faculty123' },
+    { name:'Ravi Kumar',  role:'student', dept:'CSE - Sem 3 A',    username:'student21', password:'pass123', rollno:'21CS001' },
+    { name:'Priya Reddy', role:'student', dept:'CSE - Sem 3 A',    username:'student22', password:'stud22',  rollno:'21CS002' }
+];
+
+var studentsData = [
+    { rollno:'21CS001', name:'Ravi Kumar',   mid1:13, mid2:14, remarks:'' },
+    { rollno:'21CS002', name:'Priya Reddy',  mid1:12, mid2:11, remarks:'' },
+    { rollno:'21CS003', name:'Amit Singh',   mid1: 8, mid2: 9, remarks:'' },
+    { rollno:'21CS004', name:'Sneha Sharma', mid1:10, mid2:13, remarks:'' },
+    { rollno:'21CS005', name:'Kiran Babu',   mid1:15, mid2:15, remarks:'' },
+    { rollno:'21CS006', name:'Divya Nair',   mid1: 7, mid2: 6, remarks:'' }
+];
+
+var currentUser = null;
+
+function getGrade(total) {
+    if (total >= 27) return 'O';
+    if (total >= 23) return 'A';
+    if (total >= 19) return 'B';
+    if (total >= 15) return 'C';
+    return 'F';
+}
+function getGradeClass(g) { return 'grade-' + g; }
+
+// ===== LOGIN =====
+var selectedRole = null;
+function selectRole(role, btn) {
+    selectedRole = role;
+    document.querySelectorAll('.role-btn').forEach(function(b){ b.classList.remove('selected'); });
+    btn.classList.add('selected');
+    var labels = { admin:'Admin', hod:'HOD', faculty:'Subject Faculty', student:'Student' };
+    var icons  = { admin:'fa-crown', hod:'fa-user-tie', faculty:'fa-chalkboard-teacher', student:'fa-user-graduate' };
+    document.getElementById('selected-role-label').textContent = labels[role];
+    var ctx = document.getElementById('role-context');
+    ctx.className = 'role-context ' + role;
+    ctx.innerHTML = '<i class="fas ' + icons[role] + '"></i> <span>Logging in as <strong>' + labels[role] + '</strong></span>';
+    var loginBtn = document.getElementById('btn-login-submit');
+    loginBtn.className = 'btn-login ' + role;
+    document.getElementById('role-selection').style.display = 'none';
+    document.getElementById('loginForm').classList.add('active');
+    document.getElementById('login-error').style.display = 'none';
+}
+
+function backToRoleSelect() {
+    document.getElementById('loginForm').classList.remove('active');
+    document.getElementById('role-selection').style.display = 'block';
+    document.querySelectorAll('.role-btn').forEach(function(b){ b.classList.remove('selected'); });
+    selectedRole = null;
+    document.getElementById('username').value = '';
+    document.getElementById('password').value = '';
+    document.getElementById('login-error').style.display = 'none';
+}
+
+function doLogin() {
+    if (!selectedRole) { showToast('Please select a role first!', 'warning'); return; }
+    var u = document.getElementById('username').value.trim();
+    var p = document.getElementById('password').value;
+    var found = null;
+    for (var i = 0; i < users.length; i++) {
+        if (users[i].username === u && users[i].password === p && users[i].role === selectedRole) {
+            found = users[i]; break;
+        }
+    }
+    if (!found) { document.getElementById('login-error').style.display = 'block'; return; }
+    currentUser = found;
+    setupDashboard();
+    var ls = document.getElementById('login-section');
+    ls.style.opacity = '0'; ls.style.transition = 'opacity 0.5s ease';
+    setTimeout(function(){
+        ls.style.display = 'none';
+        document.getElementById('dashboard-container').style.display = 'block';
+    }, 500);
+}
+
+// ===== DASHBOARD SETUP =====
+function setupDashboard() {
+    var r = currentUser.role;
+    var roleLabels   = { admin:'Admin', hod:'HOD', faculty:'Faculty', student:'Student' };
+    var roleAvatars  = { admin:'A', hod:'H', faculty:'F', student:'S' };
+    var roleIcons    = { admin:'fa-crown', hod:'fa-user-tie', faculty:'fa-chalkboard-teacher', student:'fa-user-graduate' };
+
+    document.getElementById('user-name').textContent = currentUser.name;
+    document.getElementById('user-avatar').textContent = roleAvatars[r];
+    var ht = document.getElementById('header-role-tag');
+    ht.textContent = roleLabels[r]; ht.className = 'role-tag ' + r;
+    var sb = document.getElementById('sidebar-role-badge');
+    sb.innerHTML = '<i class="fas ' + roleIcons[r] + '"></i> ' + roleLabels[r];
+    sb.className = 'role-badge ' + r;
+
+    // Show/hide nav items based on role
+    document.getElementById('nav-li-users').style.display       = (r === 'admin') ? '' : 'none';
+    document.getElementById('nav-li-academics').style.display   = (r === 'admin' || r === 'hod') ? '' : 'none';
+    document.getElementById('nav-li-marks-entry').style.display = (r === 'faculty') ? '' : 'none';
+    document.getElementById('nav-li-reports').style.display     = 'block';
+
+    // HOD: read-only academics
+    if (r === 'hod') {
+        document.getElementById('acad-readonly-notice').style.display = 'block';
+        document.getElementById('acad-save-btn').style.display = 'none';
+        document.querySelectorAll('#academics input, #academics select').forEach(function(el){ el.disabled = true; });
+    }
+
+    // Role permissions card
+    var perms = {
+        admin:   '<ul style="list-style:none;line-height:2;"><li>&#10003; Add &amp; remove users</li><li>&#10003; View academic settings</li><li>&#10003; View reports &amp; results</li><li>&#10007; Cannot enter or edit marks</li></ul>',
+        hod:     '<ul style="list-style:none;line-height:2;"><li>&#10003; View all users &amp; academic settings (read-only)</li><li>&#10003; View all reports &amp; results</li><li>&#10007; Cannot add/remove users or enter marks</li></ul>',
+        faculty: '<ul style="list-style:none;line-height:2;"><li>&#10003; Enter Mid 1 &amp; Mid 2 marks (max 15 each)</li><li>&#10003; Auto-calculated grades &amp; totals</li><li>&#10003; View class reports</li><li>&#10007; Cannot manage users or academic settings</li></ul>',
+        student: '<ul style="list-style:none;line-height:2;"><li>&#10003; View your own marks &amp; grade</li><li>&#10003; Download your result card</li><li>&#10007; Cannot view other students\' marks</li><li>&#10007; Cannot modify any data</li></ul>'
+    };
+    document.getElementById('role-permissions-info').innerHTML =
+        '<strong style="color:var(--peacock-dark);font-size:1rem;">Your permissions (' + roleLabels[r] + '):</strong>' + perms[r];
+
+    // Reports section
+    document.getElementById('report-admin-actions').style.display = (r === 'admin' || r === 'hod') ? 'flex' : 'none';
+    document.getElementById('reports-table-heading').textContent  = (r === 'student') ? 'My Results' : 'Student Results & Downloads';
+
+    renderUsersTable();
+    renderMarksEntry();
+    renderReportsTable();
+    showSection('dashboard');
+}
+</script>
+<script>
+// ===== USERS TABLE =====
+function renderUsersTable() {
+    var tbody = document.getElementById('users-table-body');
+    tbody.innerHTML = '';
+    users.forEach(function(u, i) {
+        tbody.innerHTML +=
+            '<tr>' +
+            '<td>' + (i+1) + '</td>' +
+            '<td>' + u.name + '</td>' +
+            '<td><span class="role-tag ' + u.role + '">' + u.role.toUpperCase() + '</span></td>' +
+            '<td>' + u.dept + '</td>' +
+            '<td><code>' + u.username + '</code></td>' +
+            '<td>' + (currentUser.role === 'admin'
+                ? '<button onclick="deleteUser(' + i + ')" style="background:linear-gradient(135deg,#E74C3C,#C0392B);color:#fff;border:none;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;"><i class=\'fas fa-trash\'></i> Remove</button>'
+                : '&mdash;') +
+            '</td></tr>';
+    });
+}
+
+function addUser() {
+    var name     = document.getElementById('new-name').value.trim();
+    var role     = document.getElementById('new-role').value;
+    var dept     = document.getElementById('new-dept').value.trim();
+    var username = document.getElementById('new-username').value.trim();
+    var password = document.getElementById('new-password').value;
+    if (!name || !role || !dept || !username || !password) { showToast('Please fill all fields!', 'warning'); return; }
+    if (users.some(function(u){ return u.username === username; })) { showToast('Username already exists!', 'error'); return; }
+    users.push({ name:name, role:role.toLowerCase(), dept:dept, username:username, password:password });
+    renderUsersTable();
+    document.getElementById('new-name').value = '';
+    document.getElementById('new-role').value = '';
+    document.getElementById('new-dept').value = '';
+    document.getElementById('new-username').value = '';
+    document.getElementById('new-password').value = '';
+    showToast('&#10003; User "' + name + '" added!', 'success');
+}
+
+function deleteUser(i) {
+    if (!confirm('Remove user "' + users[i].name + '"?')) return;
+    users.splice(i, 1);
+    renderUsersTable();
+    showToast('User removed.', 'info');
+}
+
+// ===== MARKS ENTRY =====
+function renderMarksEntry() {
+    var tbody = document.getElementById('marks-entry-tbody');
+    tbody.innerHTML = '';
+    studentsData.forEach(function(s, i) {
+        var total = s.mid1 + s.mid2;
+        var grade = getGrade(total);
+        tbody.innerHTML +=
+            '<tr>' +
+            '<td><strong>' + s.rollno + '</strong></td>' +
+            '<td>' + s.name + '</td>' +
+            '<td><input type="number" class="marks-input" id="mid1-' + i + '" value="' + s.mid1 + '" min="0" max="15" oninput="updateTotal(' + i + ')"></td>' +
+            '<td><input type="number" class="marks-input" id="mid2-' + i + '" value="' + s.mid2 + '" min="0" max="15" oninput="updateTotal(' + i + ')"></td>' +
+            '<td><strong id="total-' + i + '">' + total + '</strong></td>' +
+            '<td><span class="' + getGradeClass(grade) + '" id="grade-' + i + '">' + grade + '</span></td>' +
+            '<td><input type="text" style="width:110px;padding:7px 9px;border:2px solid rgba(0,0,0,0.1);border-radius:8px;font-size:0.85rem;outline:none;" id="remark-' + i + '" value="' + s.remarks + '" placeholder="Optional"></td>' +
+            '<td><button class="btn-save-marks" onclick="saveMarks(' + i + ')"><i class="fas fa-save"></i> Save</button></td>' +
+            '</tr>';
+    });
+}
+
+function updateTotal(i) {
+    var m1 = parseInt(document.getElementById('mid1-'+i).value) || 0;
+    var m2 = parseInt(document.getElementById('mid2-'+i).value) || 0;
+    if (m1 > 15) { document.getElementById('mid1-'+i).value = 15; m1 = 15; }
+    if (m2 > 15) { document.getElementById('mid2-'+i).value = 15; m2 = 15; }
+    if (m1 < 0)  { document.getElementById('mid1-'+i).value = 0;  m1 = 0;  }
+    if (m2 < 0)  { document.getElementById('mid2-'+i).value = 0;  m2 = 0;  }
+    var total = m1 + m2;
+    document.getElementById('total-'+i).textContent = total;
+    var grade = getGrade(total);
+    var gSpan = document.getElementById('grade-'+i);
+    gSpan.textContent = grade;
+    gSpan.className = getGradeClass(grade);
+}
+
+function saveMarks(i) {
+    var m1 = parseInt(document.getElementById('mid1-'+i).value) || 0;
+    var m2 = parseInt(document.getElementById('mid2-'+i).value) || 0;
+    if (m1 > 15 || m2 > 15 || m1 < 0 || m2 < 0) { showToast('Marks must be between 0 and 15!', 'error'); return; }
+    studentsData[i].mid1 = m1;
+    studentsData[i].mid2 = m2;
+    studentsData[i].remarks = document.getElementById('remark-'+i).value;
+    renderReportsTable();
+    showToast('&#10003; Marks saved for ' + studentsData[i].name + '!', 'success');
+}
+
+// ===== REPORTS TABLE =====
+function renderReportsTable() {
+    var tbody = document.getElementById('reports-tbody');
+    tbody.innerHTML = '';
+    var dataToShow = studentsData;
+    if (currentUser && currentUser.role === 'student') {
+        dataToShow = studentsData.filter(function(s){ return s.rollno === currentUser.rollno; });
+    }
+    dataToShow.forEach(function(s) {
+        var total  = s.mid1 + s.mid2;
+        var grade  = getGrade(total);
+        var passed = total >= 15;
+        tbody.innerHTML +=
+            '<tr>' +
+            '<td><strong>' + s.rollno + '</strong></td>' +
+            '<td>' + s.name + '</td>' +
+            '<td>' + s.mid1 + '</td><td>' + s.mid2 + '</td>' +
+            '<td><strong>' + total + '</strong></td>' +
+            '<td><span class="' + getGradeClass(grade) + '">' + grade + '</span></td>' +
+            '<td><span class="status-badge ' + (passed ? 'status-pass' : 'status-fail') + '">' +
+                '<i class="fas ' + (passed ? 'fa-check' : 'fa-times') + '"></i> ' + (passed ? 'Pass' : 'Fail') +
+            '</span></td>' +
+            '<td><button class="btn-download" onclick="downloadResult(\'' + s.name + '\',\'' + s.rollno + '\',' + s.mid1 + ',' + s.mid2 + ')"><i class="fas fa-download"></i> Download</button></td>' +
+            '</tr>';
+    });
+}
+
+function downloadResult(name, rollno, mid1, mid2) {
+    var total  = mid1 + mid2;
+    var grade  = getGrade(total);
+    var passed = total >= 15;
+    var content =
+        '\n============================================\n' +
+        '     VEMU INSTITUTE OF TECHNOLOGY          \n' +
+        '   Affiliated to JNTUA | Accredited by NAAC\n' +
+        '============================================\n' +
+        '         MID TERM MARKS RESULT CARD        \n' +
+        '============================================\n' +
+        ' Roll No  : ' + rollno + '\n' +
+        ' Name     : ' + name   + '\n' +
+        ' Mid 1    : ' + mid1   + ' / 15\n' +
+        ' Mid 2    : ' + mid2   + ' / 15\n' +
+        ' Total    : ' + total  + ' / 30\n' +
+        ' Grade    : ' + grade  + '\n' +
+        ' Result   : ' + (passed ? 'PASS' : 'FAIL') + '\n' +
+        '============================================\n' +
+        ' Generated: ' + new Date().toLocaleDateString() + '\n' +
+        '============================================\n';
+    var blob = new Blob([content], { type:'text/plain' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'Result_' + rollno + '.txt';
+    a.click();
+    showToast('&#128229; Result downloaded for ' + name + '!', 'success');
+}
+
+// ===== NAVIGATION =====
+function showSection(id) {
+    document.querySelectorAll('.content-section').forEach(function(s){ s.classList.remove('active'); });
+    document.querySelectorAll('.nav-links button').forEach(function(b){ b.classList.remove('active'); });
+    var sec = document.getElementById(id);
+    if (sec) sec.classList.add('active');
+    var navBtn = document.getElementById('nav-' + id);
+    if (navBtn) navBtn.classList.add('active');
+    var titles = { 'dashboard':'Dashboard Overview', 'users':'Manage Users', 'academics':'Academic Settings', 'marks-entry':'Enter Marks', 'reports':'Reports & Results' };
+    document.getElementById('page-title').textContent = titles[id] || id;
+}
+
+function doLogout() {
+    if (!confirm('Are you sure you want to logout?')) return;
+    currentUser = null; selectedRole = null;
+    document.getElementById('dashboard-container').style.display = 'none';
+    var ls = document.getElementById('login-section');
+    ls.style.display = 'flex'; ls.style.opacity = '0';
+    ls.style.transition = 'opacity 0.5s ease';
+    setTimeout(function(){ ls.style.opacity = '1'; }, 50);
+    backToRoleSelect();
+}
+
+// ===== TOAST =====
+function showToast(message, type) {
+    type = type || 'info';
+    var colors = { success:'linear-gradient(135deg,#27AE60,#2ECC71)', error:'linear-gradient(135deg,#E74C3C,#C0392B)', warning:'linear-gradient(135deg,#F39C12,#E67E22)', info:'linear-gradient(135deg,#3498DB,#2980B9)' };
+    var icons  = { success:'fa-check-circle', error:'fa-exclamation-circle', warning:'fa-exclamation-triangle', info:'fa-info-circle' };
+    var toast  = document.createElement('div');
+    toast.style.cssText = 'position:fixed;top:20px;right:20px;padding:13px 22px;border-radius:12px;color:#fff;font-weight:500;font-size:0.93rem;box-shadow:0 8px 30px rgba(0,0,0,0.22);z-index:9999;display:flex;align-items:center;gap:9px;max-width:340px;animation:slideInRight 0.3s ease;';
+    toast.style.background = colors[type] || colors.info;
+    toast.innerHTML = '<i class="fas ' + (icons[type]||icons.info) + '"></i> <span>' + message + '</span>';
+    document.body.appendChild(toast);
+    setTimeout(function(){
+        toast.style.animation = 'slideOutRight 0.3s ease forwards';
+        setTimeout(function(){ toast.remove(); }, 300);
+    }, 3000);
+}
+</script>
+<script>
+// ===== INIT =====
+window.onload = function() {
+    // Stagger team card entrance animation
+    document.querySelectorAll('.login-team-card').forEach(function(c, i) {
+        c.style.opacity = '0';
+        c.style.transform = 'translateY(14px)';
+        c.style.transition = 'opacity 0.4s ease ' + (i * 0.07) + 's, transform 0.4s ease ' + (i * 0.07) + 's';
+        setTimeout(function(){ c.style.opacity = '1'; c.style.transform = 'translateY(0)'; }, 100 + i * 70);
+    });
+};
+
+// Enter key triggers login
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && document.getElementById('loginForm').classList.contains('active')) {
+        doLogin();
+    }
+});
+</script>
+</body>
+</html>
